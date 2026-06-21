@@ -23,8 +23,10 @@ in vec2 v_corner;
 in vec3 v_color;
 out vec4 outColor;
 void main() {
-  if (dot(v_corner, v_corner) > 1.0) discard;
-  outColor = vec4(v_color, 1.0);
+  float distanceToCenter = length(v_corner);
+  float edgeWidth = fwidth(distanceToCenter);
+  float alpha = 1.0 - smoothstep(1.0 - edgeWidth, 1.0 + edgeWidth, distanceToCenter);
+  outColor = vec4(v_color, alpha);
 }`;
 
 export class WebGL2Renderer implements Renderer {
@@ -51,6 +53,8 @@ export class WebGL2Renderer implements Renderer {
     if (!location) throw new Error('Shader uniform u_worldSize was not found.');
     this.worldSizeLocation = location;
     this.quadBuffer = this.configureBuffers();
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   }
 
   /** Draws all active bodies from the supplied world state. */
