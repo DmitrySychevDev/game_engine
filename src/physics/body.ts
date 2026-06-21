@@ -11,6 +11,7 @@ export class Body implements BodyState {
   public color: Color;
   public active: boolean;
 
+  /** Creates a body from a validated world configuration. */
   public constructor(id: string, config: BodyConfig) {
     this.id = id;
     this.position = { ...config.position };
@@ -22,6 +23,7 @@ export class Body implements BodyState {
     this.updateMass();
   }
 
+  /** Applies a partial configuration update and recalculates mass when the radius changes. */
   public update(patch: BodyPatch): void {
     if (patch.position) this.position = { ...patch.position };
     if (patch.velocity) this.velocity = { ...patch.velocity };

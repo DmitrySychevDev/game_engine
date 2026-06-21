@@ -7,6 +7,7 @@ export interface SimulationSnapshot {
   bodies: Array<Required<BodyConfig>>;
 }
 
+/** Converts a world into a JSON-compatible, versioned snapshot. */
 export const serialize = (world: World): SimulationSnapshot => ({
   version: 1,
   world: {
@@ -27,6 +28,7 @@ export const serialize = (world: World): SimulationSnapshot => ({
   })),
 });
 
+/** Validates a snapshot from an external source and builds a new world from it. */
 export const restore = (input: unknown): World => {
   const snapshot = validateSnapshot(input);
   const world = new World(snapshot.world);

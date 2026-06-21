@@ -16,6 +16,7 @@ export class World {
   private accumulator = 0;
   private nextId = 1;
 
+  /** Creates an isolated simulation world with validated physics settings. */
   public constructor(options: WorldOptions) {
     if (!Number.isFinite(options.width) || !Number.isFinite(options.height) || options.width <= 0 || options.height <= 0) {
       throw new RangeError('World dimensions must be positive finite numbers.');
@@ -31,6 +32,7 @@ export class World {
     }
   }
 
+  /** Adds a circular body and returns its runtime instance. */
   public addBody(config: BodyConfig): Body {
     const id = config.id ?? `body-${this.nextId++}`;
     if (this.bodies.has(id)) throw new Error(`Body with id "${id}" already exists.`);
@@ -39,21 +41,25 @@ export class World {
     return body;
   }
 
+  /** Removes a body by id and reports whether it existed. */
   public removeBody(id: string): boolean {
     return this.bodies.delete(id);
   }
 
+  /** Updates selected properties of an existing body. */
   public updateBody(id: string, patch: BodyPatch): void {
     const body = this.bodies.get(id);
     if (!body) throw new Error(`Body with id "${id}" was not found.`);
     body.update(patch);
   }
 
+  /** Removes all bodies and resets the time accumulator. */
   public clear(): void {
     this.bodies.clear();
     this.accumulator = 0;
   }
 
+  /** Advances the simulation using fixed internal time steps. */
   public step(deltaSeconds: number): void {
     if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) throw new RangeError('Delta time must be a non-negative finite number.');
     this.accumulator = Math.min(this.accumulator + deltaSeconds, this.maxAccumulatedTime);
@@ -63,10 +69,12 @@ export class World {
     }
   }
 
+  /** Returns a body by id, if it belongs to this world. */
   public getBody(id: string): Body | undefined {
     return this.bodies.get(id);
   }
 
+  /** Returns the current state required by renderers and read-only consumers. */
   public getState(): WorldState {
     return { width: this.width, height: this.height, bodies: [...this.bodies.values()] };
   }

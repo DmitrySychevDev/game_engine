@@ -36,6 +36,7 @@ export class WebGL2Renderer implements Renderer {
   private readonly worldSizeLocation: WebGLUniformLocation;
   private capacity = 0;
 
+  /** Creates an instanced WebGL 2 renderer for the supplied canvas. */
   public constructor(private readonly canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', { antialias: true });
     if (!gl) throw new Error('WebGL 2 is not supported by this browser.');
@@ -52,6 +53,7 @@ export class WebGL2Renderer implements Renderer {
     this.quadBuffer = this.configureBuffers();
   }
 
+  /** Draws all active bodies from the supplied world state. */
   public render(state: WorldState): void {
     const { gl } = this;
     this.resizeCanvas();
@@ -83,6 +85,7 @@ export class WebGL2Renderer implements Renderer {
     gl.bindVertexArray(null);
   }
 
+  /** Releases the GPU resources owned by this renderer. */
   public dispose(): void {
     const { gl } = this;
     gl.deleteBuffer(this.instanceBuffer);
